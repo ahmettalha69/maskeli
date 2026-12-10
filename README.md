@@ -1,12 +1,29 @@
-# maskeli
+<h1 align="center">🎭 maskeli</h1>
 
-**Türkçe belgelerdeki kişisel verileri yapay zekâya göndermeden, kendi bilgisayarınızda maskeleyin.**
+<p align="center">
+  <b>Türkçe belgelerdeki kişisel verileri yapay zekâya göndermeden, kendi bilgisayarınızda maskeleyin.</b><br>
+  Excel · Word · PowerPoint · PDF · CSV &nbsp;—&nbsp; KVKK uyumlu çalışmak için, internetsiz.
+</p>
 
-[![test](https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml/badge.svg)](https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml)
-[![PyPI](https://img.shields.io/pypi/v/maskeli.svg)](https://pypi.org/project/maskeli/)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml"><img src="https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml/badge.svg" alt="testler"></a>
+  <a href="https://pypi.org/project/maskeli/"><img src="https://img.shields.io/pypi/v/maskeli.svg?label=PyPI" alt="PyPI"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776ab.svg" alt="Python 3.10+"></a>
+  <a href="tests/test_ag_yok.py"><img src="https://img.shields.io/badge/a%C4%9F%20eri%C5%9Fimi-yok-0f766e.svg" alt="ağ erişimi yok"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/%C3%A7ekirdek%20ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-0f766e.svg" alt="çekirdekte sıfır bağımlılık"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-green.svg" alt="Lisans: MIT"></a>
+</p>
 
-<p align="center"><img src="docs/panel.png" alt="maskeli paneli" width="480"></p>
+<p align="center">
+  <a href="#hızlı-başlangıç">Hızlı başlangıç</a> ·
+  <a href="#panel-terminal-bilmeden-kullanım">Panel</a> ·
+  <a href="#neleri-bulur">Neleri bulur?</a> ·
+  <a href="#desteklenen-dosyalar">Dosyalar</a> ·
+  <a href="#sınırlar">Sınırlar</a> ·
+  <a href="#english">English</a>
+</p>
+
+<p align="center"><img src="docs/once-sonra.png" alt="maskeli önce/sonra: müşteri Excel'indeki isim, TC, telefon, e-posta ve IBAN yer tutucularla değişiyor, tutarlar aynı kalıyor" width="900"></p>
 
 > 🔒 **Verileriniz bilgisayarınızdan çıkmaz.** İnternet bağlantısı, API anahtarı ya da bulut servisi yok.
 > Bu yalnızca bir iddia değil: [`tests/test_ag_yok.py`](tests/test_ag_yok.py) kaynak kodda hiçbir ağ
@@ -16,16 +33,33 @@ Elinizde müşteri listesi olan bir Excel, şikâyet kaydı olan bir Word dosyas
 Bunu ChatGPT'ye özetletmek, bir danışmanla paylaşmak ya da eğitimde kullanmak istiyorsunuz, ama içinde
 TC kimlik numaraları, telefonlar ve isimler var. KVKK açısından bu verilerin dışarı çıkmaması gerekiyor.
 
-`maskeli` dosyayı açar, kişisel verileri bulur, **biçimi bozmadan** yer tutucularla değiştirir ve size geri verir:
+`maskeli` dosyayı açar, kişisel verileri bulur, **biçimi bozmadan** yer tutucularla değiştirir ve
+yapay zekânın cevabına gerçek değerleri geri koyar.
 
-| Önce | Sonra |
-|---|---|
-| Sayın **Burak Öztürk**, T.C. kimlik numaranız 10000000146 ile… | Sayın **[KISI_1]**, T.C. kimlik numaranız [TCKN_1] ile… |
-| Sizinle 0544 222 33 44 numarasından iletişime geçeceğiz. | Sizinle [TELEFON_1] numarasından iletişime geçeceğiz. |
-| Öztürk Bey'in talebi üzerine… | [KISI_1] Bey'in talebi üzerine… |
+- **Biçim bozulmaz.** Excel'de formüller ve sayılar, Word'de kalın/italik ve tablolar, PowerPoint'te slayt düzeni yerinde kalır.
+- **Tutarlıdır.** "Ahmet Yılmaz", "Ahmet Bey", "AHMET YILMAZ" hep `[KISI_1]` olur; yapay zekâ kimin kim olduğunu bilmeden ilişkileri anlar.
+- **Geri alınabilir.** Gerçek değerler bilgisayarınızda kalan bir anahtar dosyasındadır; cevabı tek adımda gerçek isimlere çevirirsiniz.
+- **Yanlış alarm vermez.** TC, VKN, IBAN ve kart numaraları matematiksel kontrol hanesiyle doğrulanır; "Deniz kenarı" ya da "Gül Kurusu Çay" maskelenmez.
+- **Herkes kullanabilir.** Çalışanlar için sürükle-bırak masaüstü paneli, geliştiriciler için Python API ve komut satırı.
 
-Aynı kişi belgenin her yerinde aynı yer tutucuyu alır ("Burak Öztürk", "Öztürk Bey", "BURAK ÖZTÜRK" → `[KISI_1]`).
-Bu sayede yapay zekâ kimin kim olduğunu bilmeden ilişkileri anlayabilir.
+## Hızlı başlangıç
+
+```bash
+pip install maskeli[belge]
+maskeli maskele musteriler.xlsx      # → musteriler_maskeli.xlsx + anahtar + rapor
+```
+
+Ya da kodda:
+
+```python
+import maskeli
+
+metin, anahtar = maskeli.maskele("Sayın Ayşe Demir, TC 10000000146, tel 0532 123 45 67")
+# 'Sayın [KISI_1], TC [TCKN_1], tel [TELEFON_1]'
+
+maskeli.geri_koy("[KISI_1] aranmalı.", anahtar)
+# 'Ayşe Demir aranmalı.'
+```
 
 ## Akış: maskele → yapay zekâya ver → geri koy
 
@@ -53,6 +87,8 @@ pip install maskeli[panel]     # + masaüstü paneli (sürükle-bırak)
 ## Panel: terminal bilmeden kullanım
 
 Çalışanlar için kompakt bir masaüstü paneli var. Komut yazmak gerekmez:
+
+<p align="center"><img src="docs/panel.png" alt="maskeli masaüstü paneli" width="420"></p>
 
 | Sekme | Ne yapar |
 |---|---|

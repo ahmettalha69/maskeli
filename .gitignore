@@ -11,3 +11,5 @@ dist/
 *.anahtar.json
 *.rapor.txt
 !docs/*
+# PyInstaller
+*.spec

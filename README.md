@@ -1,4 +1,6 @@
-<h1 align="center">🎭 maskeli</h1>
+<p align="center"><img src="docs/logo.svg" alt="maskeli logosu" width="96"></p>
+
+<h1 align="center">maskeli</h1>
 
 <p align="center">
   <b>Türkçe belgelerdeki kişisel verileri yapay zekâya göndermeden, kendi bilgisayarınızda maskeleyin.</b><br>

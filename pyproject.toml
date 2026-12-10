@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maskeli"
+version = "0.1.0"
+description = "Türkçe belgelerdeki kişisel verileri (KVKK) yapay zekâya göndermeden, yerelde maskeler ve geri koyar"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ahmet Talha Deliloğlu" }]
+keywords = ["kvkk", "pii", "maskeleme", "anonimleştirme", "türkçe", "turkish", "gdpr", "llm", "privacy", "redaction"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: Turkish",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: Text Processing",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+]
+dependencies = []
+
+[project.optional-dependencies]
+belge = ["openpyxl>=3.1", "python-docx>=1.1", "python-pptx>=0.6.21", "pypdf>=4"]
+panel = ["tkinterdnd2>=0.4", "openpyxl>=3.1", "python-docx>=1.1", "python-pptx>=0.6.21", "pypdf>=4"]
+dev = ["pytest>=7", "openpyxl>=3.1", "python-docx>=1.1", "python-pptx>=0.6.21", "pypdf>=4", "reportlab>=4"]
+
+[project.scripts]
+maskeli = "maskeli.cli:main"
+
+[project.gui-scripts]
+maskeli-panel = "maskeli.panel:main"
+
+[tool.setuptools.package-data]
+maskeli = ["simge.png"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules --ignore=src/maskeli/panel.py"
+testpaths = ["tests", "src/maskeli"]

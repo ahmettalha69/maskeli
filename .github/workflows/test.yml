@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest
+      - name: Çekirdek bağımlılıksız çalışıyor mu
+        run: |
+          python -m venv bos
+          bos/bin/pip install . || bos/Scripts/pip install .
+          bos/bin/python -c "import maskeli; print(maskeli.maskele('TC 10000000146')[0])" || bos/Scripts/python -c "import maskeli; print(maskeli.maskele('TC 10000000146')[0])"
+        shell: bash

@@ -1,0 +1,217 @@
+# maskeli
+
+**Türkçe belgelerdeki kişisel verileri yapay zekâya göndermeden, kendi bilgisayarınızda maskeleyin.**
+
+[![test](https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml/badge.svg)](https://github.com/ahmettalha69/maskeli/actions/workflows/test.yml)
+[![PyPI](https://img.shields.io/pypi/v/maskeli.svg)](https://pypi.org/project/maskeli/)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-green.svg)](LICENSE)
+
+<p align="center"><img src="docs/panel.png" alt="maskeli paneli" width="480"></p>
+
+> 🔒 **Verileriniz bilgisayarınızdan çıkmaz.** İnternet bağlantısı, API anahtarı ya da bulut servisi yok.
+> Bu yalnızca bir iddia değil: [`tests/test_ag_yok.py`](tests/test_ag_yok.py) kaynak kodda hiçbir ağ
+> kütüphanesi olmadığını ve internet tamamen kapalıyken her şeyin çalıştığını her sürümde doğrular.
+
+Elinizde müşteri listesi olan bir Excel, şikâyet kaydı olan bir Word dosyası ya da isimlerle dolu bir sunum var.
+Bunu ChatGPT'ye özetletmek, bir danışmanla paylaşmak ya da eğitimde kullanmak istiyorsunuz, ama içinde
+TC kimlik numaraları, telefonlar ve isimler var. KVKK açısından bu verilerin dışarı çıkmaması gerekiyor.
+
+`maskeli` dosyayı açar, kişisel verileri bulur, **biçimi bozmadan** yer tutucularla değiştirir ve size geri verir:
+
+| Önce | Sonra |
+|---|---|
+| Sayın **Burak Öztürk**, T.C. kimlik numaranız 10000000146 ile… | Sayın **[KISI_1]**, T.C. kimlik numaranız [TCKN_1] ile… |
+| Sizinle 0544 222 33 44 numarasından iletişime geçeceğiz. | Sizinle [TELEFON_1] numarasından iletişime geçeceğiz. |
+| Öztürk Bey'in talebi üzerine… | [KISI_1] Bey'in talebi üzerine… |
+
+Aynı kişi belgenin her yerinde aynı yer tutucuyu alır ("Burak Öztürk", "Öztürk Bey", "BURAK ÖZTÜRK" → `[KISI_1]`).
+Bu sayede yapay zekâ kimin kim olduğunu bilmeden ilişkileri anlayabilir.
+
+## Akış: maskele → yapay zekâya ver → geri koy
+
+```
+musteriler.xlsx ──maskele──► musteriler_maskeli.xlsx ──► ChatGPT / Claude / danışman
+                     │                                            │
+                     ▼                                            ▼
+     musteriler_maskeli.anahtar.json  ◄───geri koy───  "[KISI_1] 3 kez iade istedi…"
+        (bilgisayarınızda kalır)                                  │
+                                                                  ▼
+                                                 "Ahmet Yılmaz 3 kez iade istedi…"
+```
+
+Anahtar dosyası gerçek değerleri içerir ve **yalnızca sizin bilgisayarınızda** kalır. Yapay zekâ yalnızca
+`[KISI_1]`'i görür.
+
+## Kurulum
+
+```bash
+pip install maskeli            # metin maskeleme — sıfır bağımlılık
+pip install maskeli[belge]     # + Excel, Word, PowerPoint, PDF desteği
+pip install maskeli[panel]     # + masaüstü paneli (sürükle-bırak)
+```
+
+## Panel: terminal bilmeden kullanım
+
+Çalışanlar için kompakt bir masaüstü paneli var. Komut yazmak gerekmez:
+
+| Sekme | Ne yapar |
+|---|---|
+| **Dosya** | Excel, Word, PowerPoint, PDF, CSV dosyalarını sürükleyip bırakın, **Maskele**'ye basın. Sonuç orijinalin yanına kaydedilir; çift tıklayınca açılır. |
+| **Metin** | Bir e-postayı ya da notu yapıştırın. Maskeli hâli panoya kopyalanır, doğrudan ChatGPT'ye yapıştırabilirsiniz. |
+| **Geri koy** | Yapay zekânın cevabını yapıştırın; gerçek isimler ve numaralar geri gelir. Metin sekmesinin anahtarı otomatik kullanılır. |
+
+```bash
+maskeli-panel
+```
+
+**Windows'ta tek dosyalık `Maskeli.exe`:** `paketleme\Maskeli_exe_olustur.bat` dosyasına çift tıklayın.
+Testler Windows'ta çalıştırılır ve `dist\Maskeli.exe` üretilir. Bu exe Python kurulu olmayan
+bilgisayarlarda da çalışır. Dosyaları exe'nin simgesinin üzerine sürüklemek de olur.
+
+## Kullanım (geliştiriciler için)
+
+### Komut satırı
+
+```bash
+maskeli maskele musteriler.xlsx sikayet.docx sunum.pptx
+# ✓ musteriler.xlsx → musteriler_maskeli.xlsx  (Kişi adı 6, T.C. kimlik no 3, Telefon 5, ...)
+#   anahtar: musteriler_maskeli.anahtar.json  (gerçek değerler — paylaşmayın)
+#   rapor:   musteriler_maskeli.rapor.txt
+
+maskeli tara sozlesme.docx                 # dosyayı değiştirmeden ne bulunduğunu göster
+maskeli maskele rapor.docx --mod kismi     # geri alınamaz kısmi gizleme: 05** *** ** 67
+maskeli maskele liste.xlsx -t TCKN,TELEFON # yalnızca seçilen türler
+
+# Yapay zekânın cevabına (ya da maskeli dosyaya) gerçek değerleri geri koy
+maskeli geri-koy cevap.docx --anahtar musteriler_maskeli.anahtar.json
+pbpaste | maskeli geri-koy - --anahtar musteriler_maskeli.anahtar.json
+
+maskeli metin "Sayın Ahmet Yılmaz, TC 10000000146"
+# Sayın [KISI_1], TC [TCKN_1]
+```
+
+### Python
+
+```python
+import maskeli
+
+metin, anahtar = maskeli.maskele("Sayın Ahmet Yılmaz, TC 10000000146, tel 0532 123 45 67")
+# 'Sayın [KISI_1], TC [TCKN_1], tel [TELEFON_1]'
+
+cevap = yapay_zeka(metin)                 # örn. "[KISI_1] aranmalı."
+maskeli.geri_koy(cevap, anahtar)          # "Ahmet Yılmaz aranmalı."
+
+sonuc = maskeli.dosya_maskele("musteriler.xlsx")
+sonuc.cikti, sonuc.anahtar, sonuc.rapor   # dosya yolları
+maskeli.dosya_geri_koy("musteriler_maskeli.xlsx", sonuc.anahtar)
+```
+
+## Neleri bulur?
+
+| Tür | Yer tutucu | Nasıl | Güvenilirlik |
+|---|---|---|---|
+| T.C. kimlik no | `[TCKN_1]` | 11 hane + resmi kontrol hanesi hesabı | çok yüksek |
+| Vergi kimlik no | `[VKN_1]` | 10 hane + kontrol hesabı + "vergi/VKN" bağlamı | çok yüksek |
+| IBAN | `[IBAN_1]` | TR + mod-97 doğrulaması | çok yüksek |
+| Kredi/banka kartı | `[KART_1]` | Luhn doğrulaması | çok yüksek |
+| E-posta | `[EPOSTA_1]` | kalıp | çok yüksek |
+| Telefon | `[TELEFON_1]` | cep ve sabit hat kalıpları; 444/0850 kurumsal numaralar hariç | yüksek |
+| Plaka | `[PLAKA_1]` | il kodu (01–81) + Türk plaka harf/rakam kuralları | yüksek |
+| Pasaport no | `[PASAPORT_1]` | kalıp + "pasaport" bağlamı | yüksek |
+| IP adresi | `[IP_1]` | kalıp | orta |
+| Adres | `[ADRES_1]` | Mah./Cad./Sk./No: içeren kelime dizileri | orta |
+| Kişi adı | `[KISI_1]` | ~430 yaygın Türkçe isim + soyadı + bağlam ("Sayın", "… Bey/Hanım") | orta–yüksek |
+
+Doğrulama hesapları rastgele sayıların yanlışlıkla maskelenmesini engeller. 11 haneli bir sipariş numarası,
+kontrol hanesi tutmadığı için TC kimlik no sayılmaz.
+
+**Gündelik kelime olan isimler** (Deniz, Gül, Umut, Bayram, Fatih…) ancak yanlarında soyadı ya da bağlam
+varsa isim sayılır. "Deniz kenarında" maskelenmez, "Deniz Kaya" maskelenir.
+
+**Tablolarda kolon başlığı ipucu verir.** "Ad Soyad", "Alıcı", "TC Kimlik No", "GSM", "Teslimat Adresi"
+gibi başlıkların altındaki her hücre o türde sayılır. "Ürün Adı", "Şube", "Marka" gibi kolonlarda isim aranmaz,
+yani "Gül Kurusu Çay" bir kişi sayılmaz.
+
+## Desteklenen dosyalar
+
+| Biçim | Ne korunur | Not |
+|---|---|---|
+| `.xlsx` `.xlsm` | hücre biçimleri, formüller, sayfa yapısı | sayı hücreleri geri konduğunda yine sayı olur; grafik ve resimler korunmayabilir |
+| `.docx` | yazı tipi, kalın/italik/renk, tablolar, üst/alt bilgi, köprüler | yarısı kalın yazılmış bir numara bile tek parça maskelenir |
+| `.pptx` | slayt düzeni, metin kutuları, tablolar, konuşmacı notları | grafik içindeki veriler işlenmez |
+| `.csv` `.tsv` | ayraç (`;` `,`), Excel'in Türkçe kodlaması (cp1254) | |
+| `.txt` `.md` `.log` | satır sonları | |
+| `.pdf` | — | **maskeli metin (.txt) olarak** çıkar, aşağıya bakın |
+
+**Neden PDF'in kendisi değil?** Gerçek PDF karartması, metni sayfanın içinden silmeyi gerektirir. Üstüne
+yalnızca siyah kutu çizen araçlar metni yerinde bırakır ve metin kopyala-yapıştırla geri okunabilir.
+Güvenli olmayan bir karartma sunmak yerine şimdilik maskeli metni veriyoruz. Taranmış (fotoğraf) PDF'ler
+OCR gerektirir, bu sürümde desteklenmez ve rapor bunu açıkça söyler.
+
+## Büyük dosyalar
+
+Sipariş dökümü gibi büyük Excel dosyaları için ölçümler (11 kolonluk tipik sipariş tablosu, test makinesi;
+sizin bilgisayarınızda süre farklı olabilir):
+
+| Satır | Süre | Bellek | Mod |
+|---|---|---|---|
+| 50.000 | ~14 sn | ~350 MB | normal: hücre biçimleri korunur |
+| 250.000 | ~75 sn | ~250 MB | akış: satır satır işlenir |
+
+- **~1 milyon hücrenin üstünde akış moduna geçilir.** Dosya bütünüyle belleğe alınmaz. Değerler, formüller
+  ve sayfalar korunur, hücre biçimleri (renk, kalınlık) korunmaz. Rapor bunu not olarak yazar.
+- Aynı değer ("Kadıköy", "Teslim edildi") tekrar tekrar taranmaz. Tutar, adet gibi sayılar hiç taranmaz.
+- Rapor büyük dosyada da kısa kalır: kolon bazında özet ve ilk 200 kayıt.
+- Panel işlem sırasında ilerlemeyi gösterir.
+
+## Rapor
+
+Her maskelemede bir `*.rapor.txt` oluşur: kaç veri bulundu, hangi konumda, ve **kontrol etmeniz önerilenler**
+(adres gibi daha düşük güvenle bulunanlar). Raporda gerçek değerler açıkça yazmaz (`A**** Y*****`).
+
+## Sınırlar
+
+- İsim ve adres tespiti sözlük ve kurallarla yapılır, **%100 değildir**. Sözlükte olmayan nadir bir isim,
+  bağlam yoksa kaçabilir. Paylaşmadan önce maskeli dosyaya göz atın ve raporu okuyun.
+- Sağlık, din, siyasi görüş gibi KVKK m.6 özel nitelikli verileri serbest metinden anlamak dil modeli
+  gerektirir. `maskeli` bunları tespit etmez.
+- `maskeli` hukuki danışmanlık değildir. Maskelenmiş (takma adlı) veri KVKK anlamında anonim veri
+  sayılmayabilir, çünkü anahtar dosyası ile kişiye geri dönülebilir.
+
+## Yol haritası
+
+- [ ] Gerçek PDF karartması (metni silerek)
+- [ ] İsim sözlüğünün genişletilmesi, kurum adı tespiti
+- [ ] Tarayıcıda çalışan demo (Pyodide; veri yine cihazdan çıkmaz)
+- [ ] `.odt`, `.eml`, `.json` desteği
+
+## Katkı
+
+Hata bildirirken **gerçek kişisel veri paylaşmayın**. Uydurma değerler kullanın. Geçerli kontrol hanesine
+sahip uydurma bir TC için `10000000146` kullanabilirsiniz. Ayrıntılar [CONTRIBUTING.md](CONTRIBUTING.md)'de.
+
+```bash
+git clone https://github.com/ahmettalha69/maskeli && cd maskeli
+pip install -e ".[dev]"
+pytest
+python ornekler/ornek_uret.py   # uydurma verili örnek Excel/Word/PowerPoint/PDF/CSV üretir
+```
+
+## Benzer projeler
+
+- [kvkk-pii](https://pypi.org/project/kvkk-pii/): Türkçe metinlerde kişisel veri tespiti; isteğe bağlı dil
+  modeli katmanlarıyla özel nitelikli verileri de arar. Metin odaklıdır. `maskeli` ise belge biçimlerini
+  koruyarak maskelemeye ve terminal kullanmayan çalışanlar için bir panele odaklanır. İki proje bağımsız
+  olarak geliştirilmiştir ve ortak kod içermez.
+- [Microsoft Presidio](https://github.com/microsoft/presidio): çok dilli, genel amaçlı kişisel veri tespiti.
+
+## English
+
+`maskeli` detects and masks Turkish personal data (national ID with checksum, tax ID, IBAN, cards, phones,
+e-mails, plates, addresses, person names) in **Excel, Word, PowerPoint, CSV, text and PDF** files —
+locally, with no network access — preserving formatting, and restores the originals in AI responses
+afterwards via a local key file. `pip install maskeli[belge]`.
+
+## Lisans
+
+MIT

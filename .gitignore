@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+# Maskeleme çıktıları — özellikle anahtar dosyaları asla repoya girmemeli
+*_maskeli*
+*_acik*
+*.anahtar.json
+*.rapor.txt
+!docs/*

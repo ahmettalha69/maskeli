@@ -6,7 +6,7 @@ Desteklenen biçimler:
   .xlsx .xlsm         openpyxl gerekir — biçim korunur
   .docx               python-docx gerekir — biçim korunur
   .pptx               python-pptx gerekir — biçim korunur
-  .pdf                pypdf gerekir — maskeli METİN (.txt) olarak çıkar
+  .pdf                pypdfium2 + pypdf gerekir — gerçek karartma (metin sayfadan silinir)
 
 Hepsi için: ``pip install maskeli[belge]``
 """
@@ -39,7 +39,7 @@ class DosyaSonucu:
     notlar: list[str] = field(default_factory=list)
 
 
-def _isleyici(yol: str):
+def _isleyici(yol: str, geri: bool = False):
     uzanti = os.path.splitext(yol)[1].lower()
     tur = DESTEKLENEN.get(uzanti)
     if tur is None:
@@ -62,7 +62,7 @@ def _isleyici(yol: str):
     except ImportError as e:
         raise RuntimeError(
             f"{uzanti} dosyaları için ek paket gerekli: pip install maskeli[belge]  ({e.name})") from e
-    return S(yol)
+    return S(yol, geri=True) if (geri and tur == "pdf") else S(yol)
 
 
 def _bos_yol(aday: str) -> str:
@@ -87,7 +87,7 @@ def dosya_maskele(
     """Dosyadaki kişisel verileri maskeler; orijinal dosyaya dokunmaz.
 
     Çıktılar (varsayılan adlar, girdinin yanına):
-      <ad>_maskeli.<uzantı>         maskeli belge (PDF için .txt)
+      <ad>_maskeli.<uzantı>         maskeli belge
       <ad>_maskeli.anahtar.json     gerçek değerler — PAYLAŞMAYIN (yalnızca mod="etiket")
       <ad>_maskeli.rapor.txt        neyin maskelendiği
 
@@ -147,7 +147,7 @@ def dosya_geri_koy(girdi: str, anahtar: str | dict, cikti: str | None = None) ->
             ekler = json.load(f).get("ekler", {})
     else:
         sozluk, konumlar = anahtar, {}
-    belge = _isleyici(girdi)
+    belge = _isleyici(girdi, geri=True)
     if hasattr(belge, "sayisal_konumlar"):
         belge.sayisal_konumlar = set(ekler.get("sayisal_konumlar", []))
     for b in belge.birimler(yazilacak=True):

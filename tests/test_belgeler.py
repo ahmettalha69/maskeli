@@ -101,7 +101,8 @@ def test_sunum(tmp_path):
     assert acik.placeholders[1].text_frame.text == "Kritik: Ahmet Yılmaz — 0532 123 45 67"
 
 
-# ---------------------------------------------------------------- CSV, metin, PDF
+# ---------------------------------------------------------------- CSV, metin
+# PDF testleri: test_pdf.py
 
 def test_csv_turkce_excel(tmp_path):
     yol = tmp_path / "c.csv"
@@ -119,20 +120,6 @@ def test_metin_dosyasi(tmp_path):
     yol.write_bytes("Sayın Ahmet Yılmaz,\r\nTC 10000000146\r\n".encode("utf-8"))
     sonuc = dosya_maskele(str(yol))
     assert open(sonuc.cikti, encoding="utf-8", newline="").read() == "Sayın [KISI_1],\r\nTC [TCKN_1]\r\n"
-
-
-def test_pdf_metne(tmp_path):
-    pytest.importorskip("pypdf")
-    reportlab = pytest.importorskip("reportlab.pdfgen.canvas")
-    yol = tmp_path / "p.pdf"
-    c = reportlab.Canvas(str(yol))
-    c.drawString(60, 800, "TC: 10000000146  Tel: 0532 123 45 67")
-    c.save()
-    sonuc = dosya_maskele(str(yol))
-    assert sonuc.cikti.endswith(".txt")
-    icerik = open(sonuc.cikti, encoding="utf-8").read()
-    assert "[TCKN_1]" in icerik and "[TELEFON_1]" in icerik
-    assert any("düzeni korunmadı" in n for n in sonuc.notlar)
 
 
 def test_desteklenmeyen(tmp_path):

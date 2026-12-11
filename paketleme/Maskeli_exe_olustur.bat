@@ -13,7 +13,7 @@ echo [2/3] Testler Windows uzerinde calistiriliyor...
 %PY% -m pytest -q || goto hata
 
 echo [3/3] Maskeli.exe olusturuluyor (1-3 dakika surebilir)...
-%PY% -m PyInstaller --noconfirm --clean --onefile --windowed --name Maskeli --icon paketleme\maskeli.ico --paths src --collect-submodules maskeli --collect-data maskeli --collect-data docx --collect-data pptx --collect-all tkinterdnd2 --distpath dist --workpath build paketleme\panel_giris.py || goto hata
+%PY% -m PyInstaller --noconfirm --clean --onefile --windowed --name Maskeli --icon paketleme\maskeli.ico --paths src --collect-submodules maskeli --collect-data maskeli --collect-data docx --collect-data pptx --collect-all tkinterdnd2 --collect-all pypdfium2 --collect-all pypdfium2_raw --distpath dist --workpath build paketleme\panel_giris.py || goto hata
 
 echo.
 echo Hazir: dist\Maskeli.exe

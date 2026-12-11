@@ -194,12 +194,24 @@ yani "Gül Kurusu Çay" bir kişi sayılmaz.
 | `.pptx` | slayt düzeni, metin kutuları, tablolar, konuşmacı notları | grafik içindeki veriler işlenmez |
 | `.csv` `.tsv` | ayraç (`;` `,`), Excel'in Türkçe kodlaması (cp1254) | |
 | `.txt` `.md` `.log` | satır sonları | |
-| `.pdf` | — | **maskeli metin (.txt) olarak** çıkar, aşağıya bakın |
+| `.pdf` | sayfa düzeni, yazı tipleri, kişisel veri olmayan metin | **gerçek karartma**, aşağıya bakın |
 
-**Neden PDF'in kendisi değil?** Gerçek PDF karartması, metni sayfanın içinden silmeyi gerektirir. Üstüne
-yalnızca siyah kutu çizen araçlar metni yerinde bırakır ve metin kopyala-yapıştırla geri okunabilir.
-Güvenli olmayan bir karartma sunmak yerine şimdilik maskeli metni veriyoruz. Taranmış (fotoğraf) PDF'ler
-OCR gerektirir, bu sürümde desteklenmez ve rapor bunu açıkça söyler.
+**PDF: gerçek karartma.** Üstüne yalnızca siyah kutu çizen araçlar metni yerinde bırakır; kopyala-yapıştırla
+geri okunabilir. `maskeli` kişisel veriyi **sayfanın içinden siler**, yerine siyah kutu ve içinde `[KISI_1]`
+gibi etiket koyar. Kişisel veri olmayan metin seçilebilir kalır, böylece yapay zekâ belgeyi okuyabilir ve
+cevabına gerçek değerler geri konabilir.
+
+- Form alanları ve notlar sayfaya gömülür; bağlantılar, belge bilgileri (yazar, başlık), küçük resimler
+  ve dosyada kalan eski içerik temizlenir.
+- Veri bir resmin üstündeyse (ör. taranmış belgeye eklenmiş görünmez metin) o sayfa siyah kutularla
+  birlikte resme çevrilir; rapor bunu yazar.
+- **Güvenlik kilidi:** Kaydetmeden önce çıktı yeniden okunur. Maskelenen bir değer hâlâ okunabiliyorsa
+  sayfa resme çevrilir; yine okunabiliyorsa dosya hiç yazılmaz.
+- Taranmış (fotoğraf) PDF'lerde metin yoktur, OCR gerekir; bu sürümde desteklenmez. Hiç metni olmayan PDF
+  maskelenmez ve hata verilir, bazı sayfaları metinsiz olan PDF için rapor o sayfaları listeler.
+- Maskeli PDF'e geri koyarken metin `.txt` olarak çıkar (orijinal PDF zaten sizdedir).
+- PDF için [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) (Apache-2.0/BSD-3, Chrome'un PDF motoru)
+  kullanılır.
 
 ## Büyük dosyalar
 
@@ -233,7 +245,7 @@ Her maskelemede bir `*.rapor.txt` oluşur: kaç veri bulundu, hangi konumda, ve 
 
 ## Yol haritası
 
-- [ ] Gerçek PDF karartması (metni silerek)
+- [x] Gerçek PDF karartması (metni silerek)
 - [ ] İsim sözlüğünün genişletilmesi, kurum adı tespiti
 - [ ] Tarayıcıda çalışan demo (Pyodide; veri yine cihazdan çıkmaz)
 - [ ] `.odt`, `.eml`, `.json` desteği

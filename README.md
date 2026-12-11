@@ -17,6 +17,10 @@
 </p>
 
 <p align="center">
+  <b><a href="https://github.com/ahmettalha69/maskeli/releases/latest/download/Maskeli.exe">Windows için indir (Maskeli.exe)</a></b> — kurulum gerekmez, Python gerekmez
+</p>
+
+<p align="center">
   <a href="#hızlı-başlangıç">Hızlı başlangıç</a> ·
   <a href="#panel-terminal-bilmeden-kullanım">Panel</a> ·
   <a href="#neleri-bulur">Neleri bulur?</a> ·
@@ -102,9 +106,20 @@ pip install maskeli[panel]     # + masaüstü paneli (sürükle-bırak)
 maskeli-panel
 ```
 
-**Windows'ta tek dosyalık `Maskeli.exe`:** `paketleme\Maskeli_exe_olustur.bat` dosyasına çift tıklayın.
-Testler Windows'ta çalıştırılır ve `dist\Maskeli.exe` üretilir. Bu exe Python kurulu olmayan
-bilgisayarlarda da çalışır. Dosyaları exe'nin simgesinin üzerine sürüklemek de olur.
+### Windows: hazır program
+
+**[Maskeli.exe'yi indirin](https://github.com/ahmettalha69/maskeli/releases/latest/download/Maskeli.exe)** ve çift tıklayın. Kurulum ya da Python gerekmez; dosyaları
+exe'nin simgesinin üzerine sürükleyip bırakmak da olur.
+
+- Exe, her sürümde GitHub Actions üzerinde bu depodaki koddan, testler geçtikten sonra üretilir
+  ([`exe.yml`](.github/workflows/exe.yml)). Elle yüklenmiş bir dosya değildir.
+- Exe imzalı değildir; Windows ilk açılışta "Windows kişisel bilgisayarınızı korudu" uyarısı gösterebilir.
+  **Ek bilgi → Yine de çalıştır** ile açılır.
+- İndirdiğiniz dosyanın değiştirilmediğini doğrulamak için [sürüm sayfasındaki](https://github.com/ahmettalha69/maskeli/releases/latest)
+  `Maskeli.exe.sha256` ile karşılaştırabilirsiniz: `certutil -hashfile Maskeli.exe SHA256`
+
+Exe'yi kendiniz üretmek isterseniz `paketleme\Maskeli_exe_olustur.bat` dosyasına çift tıklayın;
+testler Windows'ta çalıştırılır ve `dist\Maskeli.exe` oluşur.
 
 ## Kullanım (geliştiriciler için)
 
@@ -249,6 +264,8 @@ python ornekler/ornek_uret.py   # uydurma verili örnek Excel/Word/PowerPoint/PD
 e-mails, plates, addresses, person names) in **Excel, Word, PowerPoint, CSV, text and PDF** files —
 locally, with no network access — preserving formatting, and restores the originals in AI responses
 afterwards via a local key file. `pip install maskeli[belge]`.
+Windows users can download the ready-to-run desktop app:
+[Maskeli.exe](https://github.com/ahmettalha69/maskeli/releases/latest/download/Maskeli.exe).
 
 ## Lisans
 

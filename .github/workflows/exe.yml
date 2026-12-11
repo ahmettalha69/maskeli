@@ -1,0 +1,51 @@
+name: Maskeli.exe
+
+# Bir Release yayınlandığında Windows'ta testler çalıştırılır, Maskeli.exe üretilir
+# ve SHA-256 özetiyle birlikte o sürüme eklenir. README'deki "İndir" bağlantısı
+# her zaman en son sürümdeki exe'yi gösterir.
+#
+# Var olan bir sürüme exe eklemek için: Actions → Maskeli.exe → Run workflow → etiketi yazın.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: "Exe'nin ekleneceği sürüm etiketi (ör. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    env:
+      ETIKET: ${{ github.event.release.tag_name || inputs.etiket }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Paketleri kur
+        run: pip install -e ".[panel,dev]" pyinstaller
+      - name: Testler
+        run: pytest -q
+      - name: Exe'yi üret
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name Maskeli --icon paketleme\maskeli.ico --paths src
+          --collect-submodules maskeli --collect-data maskeli
+          --collect-data docx --collect-data pptx --collect-all tkinterdnd2
+          --distpath dist --workpath build paketleme\panel_giris.py
+      - name: SHA-256 özeti
+        shell: pwsh
+        run: |
+          $ozet = (Get-FileHash dist\Maskeli.exe -Algorithm SHA256).Hash.ToLower()
+          "$ozet  Maskeli.exe" | Out-File -Encoding ascii dist\Maskeli.exe.sha256
+          Get-Content dist\Maskeli.exe.sha256
+          "{0:N1} MB" -f ((Get-Item dist\Maskeli.exe).Length / 1MB)
+      - name: Sürüme ekle
+        shell: bash
+        run: gh release upload "$ETIKET" dist/Maskeli.exe dist/Maskeli.exe.sha256 --clobber --repo "$GITHUB_REPOSITORY"

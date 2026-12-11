@@ -15,7 +15,7 @@ __all__ = [
     "Maskeleyici", "maskele", "geri_koy", "kismi_gizle", "tespit_et", "baslik_ipucu",
     "Bulgu", "TURLER", "dosya_maskele", "dosya_geri_koy",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 def dosya_maskele(*args, **kwargs):

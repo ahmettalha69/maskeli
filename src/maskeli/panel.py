@@ -192,6 +192,7 @@ class Panel(ttk.Frame):
         self.agac.column("durum", width=220, stretch=True)
         self.agac.tag_configure("tamam", foreground=ANA)
         self.agac.tag_configure("hata", foreground=HATA)
+        self.agac.tag_configure("uyari", foreground=UYARI)
         self.agac.tag_configure("bekliyor", foreground=SOLUK)
         self.agac.pack(fill="both", expand=True)
         self.agac.bind("<<TreeviewSelect>>", lambda _e: self._secim_degisti())
@@ -309,9 +310,11 @@ class Panel(ttk.Frame):
                     durum = (f"✓ {toplam:,} veri maskelendi".replace(",", ".")) if toplam else "✓ Kişisel veri bulunamadı"
                     if cikti.endswith(".txt") and not self.dosyalar[sid]["yol"].lower().endswith(".txt"):
                         durum += " · metin olarak"
-                    if any("MASKELENMEDİ" in n for n in notlar):
-                        durum = "✗ Metin bulunamadı (taranmış PDF?)"
-                        self.agac.item(sid, values=(durum,), tags=("hata",))
+                    if any("resme çevrildi" in n for n in notlar):
+                        durum += " · bazı sayfalar resme çevrildi"
+                    if any("yalnızca resim var" in n for n in notlar):
+                        durum += " · metinsiz sayfa var, rapora bakın"
+                        self.agac.item(sid, values=(durum,), tags=("uyari",))
                     else:
                         self.agac.item(sid, values=(durum,), tags=("tamam",))
                     if anahtar:
@@ -321,6 +324,8 @@ class Panel(ttk.Frame):
                         self._anahtar_etiketi_guncelle()
                 elif m[0] == "hata":
                     _, sid, mesaj = m
+                    if "OCR" in mesaj:
+                        mesaj = "Metin bulunamadı (taranmış PDF?), maskelenmedi"
                     self.agac.item(sid, values=("✗ " + mesaj,), tags=("hata",))
                 else:
                     self.maskele_btn.configure(state="normal")
@@ -479,7 +484,7 @@ class Panel(ttk.Frame):
         if not anahtar:
             self.bilgi("Önce bir anahtar gerekli.", UYARI)
             return
-        uzantilar = " ".join(f"*{u}" for u in sorted(DESTEKLENEN) if u != ".pdf")
+        uzantilar = " ".join(f"*{u}" for u in sorted(DESTEKLENEN))
         yol = filedialog.askopenfilename(title="Gerçek değerlerin geri konacağı dosya",
                                          filetypes=[("Desteklenen dosyalar", uzantilar)])
         if not yol:

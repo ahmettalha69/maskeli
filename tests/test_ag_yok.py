@@ -69,3 +69,13 @@ def test_internet_kapaliyken_belgeler(internet_kapali, tmp_path):
     d.add_paragraph("Sayın Ahmet Yılmaz")
     d.save(tmp_path / "a.docx")
     maskeli.dosya_maskele(str(tmp_path / "a.docx"))
+
+
+def test_internet_kapaliyken_pdf(internet_kapali, tmp_path):
+    pytest.importorskip("pypdfium2")
+    canvas = pytest.importorskip("reportlab.pdfgen.canvas")
+    c = canvas.Canvas(str(tmp_path / "a.pdf"))
+    c.drawString(40, 800, "TC 10000000146")
+    c.save()
+    s = maskeli.dosya_maskele(str(tmp_path / "a.pdf"))
+    assert s.cikti.endswith(".pdf")

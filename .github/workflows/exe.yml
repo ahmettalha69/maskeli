@@ -38,6 +38,7 @@ jobs:
           --name Maskeli --icon paketleme\maskeli.ico --paths src
           --collect-submodules maskeli --collect-data maskeli
           --collect-data docx --collect-data pptx --collect-all tkinterdnd2
+          --collect-all pypdfium2 --collect-all pypdfium2_raw
           --distpath dist --workpath build paketleme\panel_giris.py
       - name: SHA-256 özeti
         shell: pwsh

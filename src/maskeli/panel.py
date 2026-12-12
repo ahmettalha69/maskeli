@@ -22,6 +22,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from . import __version__
+from .anahtarlar import anahtar_klasoru
 from .belgeler import DESTEKLENEN, dosya_geri_koy, dosya_maskele
 from .motor import YER_TUTUCU, Maskeleyici, geri_koy
 from .tespit import TUR_ADLARI
@@ -219,8 +220,11 @@ class Panel(ttk.Frame):
 
         self.dosya_notu = ttk.Label(
             s, style="Uyari.TLabel", wraplength=520, justify="left",
-            text="Maskeli dosya, orijinalin yanına '_maskeli' ekiyle kaydedilir. Yanındaki "
-                 ".anahtar.json dosyası gerçek değerleri içerir: paylaşmayın.")
+            text="Maskeli dosya, orijinalin yanına '_maskeli' ekiyle kaydedilir. Gerçek değerleri "
+                 "içeren anahtar dosyası onun yanına değil, ayrı anahtar klasörüne yazılır; "
+                 "maskeli dosyayla birlikte paylaşmayın.\n"
+                 "Geri alınabilir maskeleme anonimleştirme değildir: anahtar durdukça veri "
+                 "kişisel veri sayılır, KVKK yükümlülükleri sürer.")
         self.dosya_notu.pack(fill="x", pady=(10, 0))
         return s
 
@@ -424,6 +428,7 @@ class Panel(ttk.Frame):
         ttk.Radiobutton(ust, text="Dosya", value="dosya", variable=self.anahtar_kaynagi,
                         command=self._anahtar_etiketi_guncelle).pack(side="left", padx=(8, 0))
         ttk.Button(ust, text="Anahtar seç…", command=self._anahtar_sec).pack(side="right")
+        ttk.Button(ust, text="Anahtar klasörü", command=self._anahtar_klasorunu_ac).pack(side="right", padx=(0, 6))
         self.anahtar_etiket = ttk.Label(s, style="Soluk.TLabel")
         self.anahtar_etiket.pack(anchor="w", pady=(4, 8))
 
@@ -453,16 +458,26 @@ class Panel(ttk.Frame):
                 "Bu oturumda henüz metin maskelenmedi. Bir dosyanın anahtarını kullanmak için 'Dosya'yı seçin."
         else:
             t = f"Kullanılacak anahtar: {os.path.basename(self.dosya_anahtari)}" if self.dosya_anahtari else \
-                "Henüz anahtar seçilmedi. Maskelenen dosyanın yanındaki .anahtar.json dosyasını seçin."
+                "Anahtar seçilmedi. Maskeli dosyanın adı değişmediyse 'Bir dosyaya geri koy' anahtarı " \
+                "kendisi bulur; değilse 'Anahtar seç…' ile anahtar klasöründen seçin."
         self.anahtar_etiket.configure(text=t)
 
     def _anahtar_sec(self) -> None:
+        klasor = anahtar_klasoru()
         yol = filedialog.askopenfilename(title="Anahtar dosyasını seçin",
+                                         initialdir=klasor if os.path.isdir(klasor) else None,
                                          filetypes=[("maskeli anahtarı", "*.anahtar.json"), ("JSON", "*.json")])
         if yol:
             self.dosya_anahtari = yol
             self.anahtar_kaynagi.set("dosya")
             self._anahtar_etiketi_guncelle()
+
+    def _anahtar_klasorunu_ac(self) -> None:
+        klasor = anahtar_klasoru()
+        if not os.path.isdir(klasor):
+            self.bilgi("Henüz anahtar yok; bir dosya maskelenince klasör oluşur.", UYARI)
+            return
+        _ac(klasor)
 
     def _geri_koy_metin(self) -> None:
         anahtar = self._anahtar()
@@ -480,10 +495,7 @@ class Panel(ttk.Frame):
             self.bilgi("Gerçek değerler geri kondu ve panoya kopyalandı.", ANA)
 
     def _geri_koy_dosya(self) -> None:
-        anahtar = self._anahtar()
-        if not anahtar:
-            self.bilgi("Önce bir anahtar gerekli.", UYARI)
-            return
+        anahtar = self._anahtar()  # None ise dosyanın anahtarı anahtar klasöründe aranır
         uzantilar = " ".join(f"*{u}" for u in sorted(DESTEKLENEN))
         yol = filedialog.askopenfilename(title="Gerçek değerlerin geri konacağı dosya",
                                          filetypes=[("Desteklenen dosyalar", uzantilar)])

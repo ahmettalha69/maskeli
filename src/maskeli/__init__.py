@@ -8,14 +8,15 @@
 'Ahmet Yılmaz için işlem tamam.'
 """
 
+from .anahtarlar import anahtar_klasoru
 from .motor import Maskeleyici, geri_koy, kismi_gizle, maskele
 from .tespit import TURLER, Bulgu, baslik_ipucu, tespit_et
 
 __all__ = [
     "Maskeleyici", "maskele", "geri_koy", "kismi_gizle", "tespit_et", "baslik_ipucu",
-    "Bulgu", "TURLER", "dosya_maskele", "dosya_geri_koy",
+    "Bulgu", "TURLER", "dosya_maskele", "dosya_geri_koy", "anahtar_klasoru",
 ]
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 
 def dosya_maskele(*args, **kwargs):

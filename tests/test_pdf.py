@@ -161,3 +161,18 @@ def test_ayni_kisi_ayni_etiket(tmp_path):
     sayfalar = [p.extract_text() for p in pypdf.PdfReader(s.cikti).pages]
     assert "[KISI_1]" in sayfalar[0] and "[KISI_1]" in sayfalar[1]
     assert m.anahtar["[KISI_1]"] == "Ahmet Yilmaz"
+
+
+def test_satir_sonundaki_ad_alt_satirdaki_kelimeyi_yutmaz(tmp_path):
+    def ciz(c):
+        c.drawString(40, 800, "Is Sahibi Can Yildirim")
+        c.drawString(40, 785, "Imza ve kase burada")
+        c.drawString(40, 760, "Gorusulen Mehmet")
+        c.drawString(40, 745, "Kaya tarafindan onaylandi")
+
+    s = dosya_maskele(_pdf(tmp_path / "i.pdf", ciz))
+    metin = _metin(s.cikti)
+    assert "Imza ve kase" in metin
+    assert "Yildirim" not in metin and "Mehmet" not in metin and "Kaya taraf" not in metin
+    assert s.maskeleyici.anahtar["[KISI_1]"] == "Can Yildirim"
+    assert s.maskeleyici.anahtar["[KISI_2]"] == "Mehmet Kaya"

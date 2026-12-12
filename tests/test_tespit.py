@@ -94,3 +94,37 @@ def test_tur_secimi():
 ])
 def test_baslik_ipucu(baslik, beklenen):
     assert baslik_ipucu(baslik) == beklenen
+
+
+# ---------------------------------------------------------------- 0.2.1
+
+def test_vkn_baglami_sayidan_sonra():
+    assert turler("Şirketin 4795889652 vergi kimlik numaralı hesabı") == [("VKN", "4795889652")]
+    assert turler("4795889652 (VKN) bilgisi") == [("VKN", "4795889652")]
+
+
+def test_vkn_baglamsiz_sayi_vkn_sayilmaz():
+    assert turler("Sipariş 4795889652 numarasıyla kaydedildi") == []
+
+
+def test_satir_sonundaki_ad_alt_satiri_yutmaz():
+    from maskeli._metin import SATIR_SONU
+    metin = f"İş Sahibi Can Yıldırım{SATIR_SONU}İmza"
+    assert [b.deger for b in tespit_et(metin) if b.tur == "KISI"] == ["Can Yıldırım"]
+    # Ad satır sonunda bölündüyse soyadı yine bulunur
+    metin = f"Görüşülen Mehmet{SATIR_SONU}Kaya geldi"
+    assert [b.deger.replace(SATIR_SONU, " ") for b in tespit_et(metin)] == ["Mehmet Kaya"]
+
+
+def test_form_kelimeleri_soyadi_sayilmaz():
+    assert [b.deger for b in tespit_et("Onaylayan Ahmet İmza Tarih") if b.tur == "KISI"] == ["Ahmet"]
+
+
+@pytest.mark.parametrize("ad", ["Gülseren", "Haluk", "Nagehan", "Şenol", "Yurdanur", "Eymen", "Tayyar"])
+def test_genisletilmis_isim_sozlugu(ad):
+    assert ("KISI", ad) in turler(f"Dosyayı {ad} hazırladı.")
+
+
+@pytest.mark.parametrize("kelime", ["Temel", "Güven", "Savaş", "Malik", "Yeter", "Kuzey"])
+def test_gundelik_kelimeler_tek_basina_isim_sayilmaz(kelime):
+    assert turler(f"{kelime} konular ele alındı.") == []

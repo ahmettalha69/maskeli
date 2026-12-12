@@ -140,14 +140,16 @@ def test_orijinale_dokunulmaz_ve_ustune_yazilmaz(tmp_path):
 
 # ---------------------------------------------------------------- komut satırı
 
-def test_cli_maskele_ve_geri_koy(tmp_path, capsys):
+def test_cli_maskele_ve_geri_koy(tmp_path, capsys, anahtar_klasoru):
     yol = tmp_path / "t.txt"
     yol.write_text("Sayın Ahmet Yılmaz, TC 10000000146", encoding="utf-8")
     assert main(["maskele", str(yol)]) == 0
     cikti = capsys.readouterr().out
     assert "Kişi adı 1" in cikti and "anahtar:" in cikti
     maskeli = tmp_path / "t_maskeli.txt"
-    anahtar = tmp_path / "t_maskeli.anahtar.json"
+    anahtar = anahtar_klasoru / "t_maskeli.anahtar.json"
+    assert not (tmp_path / "t_maskeli.anahtar.json").exists()
+    assert "anonimleştirme değildir" in cikti
     assert maskeli.read_text(encoding="utf-8") == "Sayın [KISI_1], TC [TCKN_1]"
     assert json.loads(anahtar.read_text(encoding="utf-8"))["anahtar"]["[TCKN_1]"] == "10000000146"
     assert main(["geri-koy", str(maskeli), "--anahtar", str(anahtar)]) == 0
@@ -208,3 +210,20 @@ def test_rapor_kolon_ozeti_ve_sinir(tmp_path):
     assert "Toplam 800 kişisel veri" in rapor
     assert "Sheet › Ad Soyad: kişi adı 400" in rapor and "Sheet › GSM: telefon 400" in rapor
     assert "(ilk 200)" in rapor and "… ve 600 kayıt daha" in rapor
+
+
+def test_cli_geri_koy_anahtari_kendisi_bulur(tmp_path, capsys):
+    yol = tmp_path / "t.txt"
+    yol.write_text("TC 10000000146", encoding="utf-8")
+    assert main(["maskele", str(yol)]) == 0
+    assert main(["geri-koy", str(tmp_path / "t_maskeli.txt")]) == 0
+    assert (tmp_path / "t_acik.txt").read_text(encoding="utf-8") == "TC 10000000146"
+    assert main(["anahtarlar"]) == 0
+    assert "t_maskeli.anahtar.json" in capsys.readouterr().out
+
+
+def test_cli_anahtar_bulunamazsa_hata(tmp_path, capsys):
+    yol = tmp_path / "x_maskeli.txt"
+    yol.write_text("[TCKN_1]", encoding="utf-8")
+    assert main(["geri-koy", str(yol)]) == 1
+    assert "anahtar bulunamadı" in capsys.readouterr().err

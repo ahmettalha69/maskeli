@@ -37,6 +37,29 @@ Sabiha Seçil Şaban Şerif Şevket Tahsin Tekin Tülay Tülin Ülkü Ümmü Yı
 Ahu Aleyna Asya Azra Beren Ecrin Elanur Esila Eslem Hiranur Irmaknur Kumsal Miray Nehir Nisanur
 Öykü Sudenaz Yağız Alparslan Ayaz Kerim Mirza Poyraz Ömer Göktuğ Göksel Gülcan Gülizar Hasret
 Hayriye Hediye İsa Musa Nuh Yahya Zekeriya Rasim Raşit Sami Samet Yasin Yaşar Abdülkadir Abdülhamit
+Abbas Abdi Abdullatif Abdulselam Abdülbaki Abdülkerim Abdülmecit Abdülvahap Adile Afife Afitap Agah
+Ahsen Akgün Aksel Alaattin Alaaddin Alime Alisa Almila Alptekin Anıl Asım Asiye Aslıhan Atıf Atilay
+Ayfer Aygül Aygün Ayla Aynur Aysun Ayşen Ayşenur Aytaç Aytekin Bahri Barbaros Basri Bedia Bedirhan
+Bedriye Behçet Behiye Behram Bekir Belkıs Bengü Berfin Berivan Besime Beyhan Bihter Bilgehan Bircan
+Birgül Birol Burçak Burçin Bünyamin Caner Celal Celil Cemil Ceyhun Cihangir Çetin Dağhan Demirhan
+Deryanur Dilşad Dilşat Dursun Dündar Ebubekir Ecem Ediz Egemen Ejder Elvan Emrah Enis Ensar Eralp
+Eray Ercan Erdal Erdinç Ergün Erkut Ersan Ertan Ertuğ Ertürk Esengül Eşref Eyüp Fadıl Fahrettin
+Fahriye Faik Fatoş Fazıl Fehmi Feray Ferda Ferdi Feridun Ferit Feyza Feyyaz Fikri Fikriye Füsun
+Gökben Gökmen Gökten Gülbahar Gülbeyaz Gülden Gülhan Gülnur Gülperi Gülseren Gülsün Gülşah Gültekin
+Gürkan Gürsel Habibe Hafize Hakkı Haluk Hamdi Hamit Hasibe Haydar Hayrettin Helin Hilmiye Hulusi
+Hümeyra Hüsnü Hüsniye İclal İdil İdris İhsan İlkay İlyas İsmihan İzzet Kamuran Kazım Kemalettin
+Kerime Kıvanç Koray Kubilay Lamia Latife Lerzan Macit Mahmure Makbule Mazhar Mecit Mediha Mehmetcan
+Melih Memduh Memet Mensure Meral Metehan Mihrimah Mikail Mualla Muazzez Muhittin Muhsin Mukaddes
+Münevver Münir Müslüm Mustafacan Müzeyyen Nadide Nafiz Nagehan Nahit Naime Nasuh Nazan Nazife Nazım
+Nazif Necdet Necip Nefise Nejat Nesibe Nezahat Nezih Nihan Nizamettin Nuran Nurdan Nurgül Nuriye
+Nurşen Nüket Oktay Olcay Onat Orçun Özcan Özden Özer Özkan Öznur Pakize Pervin Rahmi Raif Rasime
+Recai Refik Rengin Reyhan Rezzan Rıfat Rümeysa Sabahat Sacit Sadettin Safiye Sakine Sanem Saniye
+Selahattin Selami Selçuk Semiha Seniha Serdal Sermin Sevtap Seyhan Seyit Sezai Sezen Sezer Sezgin
+Sıdıka Sinem Soner Sümeyye Süreyya Şadiye Şahika Şakir Şamil Şebnem Şefik Şehmus Şemsettin Şenol
+Şerafettin Şeref Şevval Şükran Şükriye Tamer Tanju Tansu Tarkan Tayyar Tayyip Tevfik Tufan Tuğrul
+Tümay Turhan Ülker Ünal Ünzile Vahit Vahap Vasfiye Vedia Vesile Vildan Yurdagül Yurdanur Zahide
+Zahit Zarife Zeliha Ziynet Zübeyir Zühre Ayşecan Elifnur Zeynepnur Beyzanur Sümeyra Melisa Yaren
+Zümra Nisa Elisa Eymen Umutcan Barışcan Berkant Burakcan Furkancan Taha Hüseyincan Selimcan Emircan
 """
 
 _BELIRSIZ = """
@@ -47,6 +70,10 @@ Huzur Gonca Hazal Sema Serra Simay Dünya Aysu Damla Dicle Fırat Seher Rüzgar 
 Alev Yasin Sultan Serap Derin Ufuk Tolga Volkan Ümran Aydın Bilge Zeki Kemal Levent Yüksel Sabri
 Fatih Bayram Ramazan Eylül Yıldırım Emir Hasret Hediye Kumsal Nehir Öykü Asya Poyraz Ayaz Hilal Melek
 İpek Pınar Rüya Simge Ezgi Duygu Gizem Kudret Medine Yasemin Sevim Mutlu
+Adalet Akın Altan Arzu Aziz Baki Batu Berrak Cemre Cennet Cesur Dilber Doğa Efe Ender Eren Esin
+Evren Ezel Fazilet Gaye Gazi Gökçe Güven Hadi Halis Hatun Hikmet İnci Kani Korkmaz Kumru Mahir Malik
+Mete Nadir Nimet Rana Ruhi Saadet Salim Savaş Seçkin Sedef Selen Selvi Sevinç Sıla Suna Sunay Temel
+Timur Turan Yadigar Yaprak Yeter Yılmaz Atlas Kuzey Çınar Aras Duru Ömür Lina Alaz Ilgın
 """
 
 ISIMLER: frozenset[str] = frozenset(katla(i) for i in _ISIMLER.split())
@@ -73,4 +100,5 @@ Mah. Mahallesi Mh. Cad. Caddesi Sk. Sok. Sokak Bulvarı Bulv. Apt. Sitesi Plaza 
 A.Ş. Ltd. Şti. Holding Grup Ve İle Için İçin Tarafından Hakkında Adına
 Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar Ocak Şubat Mart Nisan Mayıs Haziran
 Temmuz Ağustos Eylül Ekim Kasım Aralık Türkiye İstanbul Ankara İzmir Bank Bankası
+İmza İmzası İmzalar Kaşe Tarih Tarihi Unvan Unvanı Adres Adresi Telefon Tel Onay Onaylayan Ek Not
 """.split())

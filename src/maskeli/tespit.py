@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from ._dogrulama import iban_gecerli, luhn_gecerli, tckn_gecerli, vkn_gecerli
 from ._isimler import BELIRSIZ, ISIMLER, SOYAD_DEGIL, UNVAN_SONRASI_DEGIL, UNVANLAR
-from ._metin import katla
+from ._metin import SATIR_SONU, katla
 
 TURLER = ("EPOSTA", "IBAN", "KART", "TCKN", "VKN", "TELEFON", "PASAPORT", "IP", "PLAKA", "ADRES", "KISI")
 
@@ -80,7 +80,8 @@ class _Isaret:
 
 # ---------------------------------------------------------------- dedektörler
 
-def _kaliptan(metin, isaret, kalip, tur, dogrula=None, guven="yuksek", baglam=None):
+def _kaliptan(metin, isaret, kalip, tur, dogrula=None, guven="yuksek", baglam=None, baglam_sonra=False):
+    """baglam: değerden önceki 40 karakterde aranır; baglam_sonra=True ise sonraki 30 karakterde de."""
     sonuc = []
     for m in kalip.finditer(metin):
         bas, son = m.span()
@@ -90,7 +91,8 @@ def _kaliptan(metin, isaret, kalip, tur, dogrula=None, guven="yuksek", baglam=No
             continue
         if baglam is not None:
             onceki = metin[max(0, bas - 40):bas]
-            if not baglam.search(onceki):
+            sonraki = metin[son:son + 30] if baglam_sonra else ""
+            if not baglam.search(onceki) and not baglam.search(sonraki):
                 continue
         isaret.isaretle(bas, son)
         sonuc.append(Bulgu(tur, bas, son, m.group(0), guven))
@@ -220,7 +222,10 @@ def _isim(metin, isaret, bilinen: frozenset | set = frozenset()):
         while j < len(kelimeler) and len(ek) < 3:
             b2, s2, k2 = kelimeler[j]
             ara = metin[kelimeler[j - 1][1]:b2]
-            if ara not in (" ", "  ") or not _buyuk_mu(k2) or katla(k2.rstrip(".")) in SOYAD_DEGIL \
+            # Satır sonu yalnızca addan hemen sonra aşılır ("Ahmet⏎Yılmaz");
+            # "Can Yıldırım⏎İmza"da alt satırın ilk kelimesi soyadı sayılmaz.
+            satir_atla = ara == SATIR_SONU and not ek
+            if (ara not in (" ", "  ") and not satir_atla) or not _buyuk_mu(k2) or katla(k2.rstrip(".")) in SOYAD_DEGIL \
                     or not isaret.bos_mu(b2, s2) or k2.endswith("."):
                 break
             ek.append(kelimeler[j])
@@ -309,11 +314,13 @@ def tespit_et(
     if "TCKN" in secili:
         bulgular += _kaliptan(metin, isaret, _TCKN, "TCKN", tckn_gecerli, "kesin")
     if "VKN" in secili:
-        bulgular += _kaliptan(metin, isaret, _VKN, "VKN", vkn_gecerli, "kesin", baglam=_VKN_BAGLAM)
+        bulgular += _kaliptan(metin, isaret, _VKN, "VKN", vkn_gecerli, "kesin",
+                              baglam=_VKN_BAGLAM, baglam_sonra=True)
     if "TELEFON" in secili:
         bulgular += _telefon(metin, isaret)
     if "PASAPORT" in secili:
-        bulgular += _kaliptan(metin, isaret, _PASAPORT, "PASAPORT", guven="yuksek", baglam=_PASAPORT_BAGLAM)
+        bulgular += _kaliptan(metin, isaret, _PASAPORT, "PASAPORT", guven="yuksek",
+                              baglam=_PASAPORT_BAGLAM, baglam_sonra=True)
     if "IP" in secili:
         bulgular += _kaliptan(metin, isaret, _IP, "IP", guven="orta")
     if "PLAKA" in secili:

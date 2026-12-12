@@ -17,6 +17,7 @@ import json
 import os
 from dataclasses import dataclass, field
 
+from ..anahtarlar import anahtar_bul, anahtar_klasoru, yeni_anahtar_yolu
 from ..motor import Maskeleyici, geri_koy_duzenlemeleri
 from ._ortak import Birim
 
@@ -83,13 +84,17 @@ def dosya_maskele(
     rapor: bool = True,
     maskeleyici: Maskeleyici | None = None,
     ilerleme=None,
+    anahtar_klasoru: str | None = None,
 ) -> DosyaSonucu:
     """Dosyadaki kişisel verileri maskeler; orijinal dosyaya dokunmaz.
 
-    Çıktılar (varsayılan adlar, girdinin yanına):
-      <ad>_maskeli.<uzantı>         maskeli belge
-      <ad>_maskeli.anahtar.json     gerçek değerler — PAYLAŞMAYIN (yalnızca mod="etiket")
-      <ad>_maskeli.rapor.txt        neyin maskelendiği
+    Çıktılar (varsayılan adlar):
+      <ad>_maskeli.<uzantı>         maskeli belge (girdinin yanına)
+      <ad>_maskeli.rapor.txt        neyin maskelendiği (girdinin yanına)
+      <ad>_maskeli.anahtar.json     gerçek değerler — PAYLAŞMAYIN (yalnızca mod="etiket").
+                                    Maskeli dosyanın yanına değil, anahtar klasörüne
+                                    yazılır (bkz. ``maskeli.anahtarlar``); ``anahtar``
+                                    ile tam yol, ``anahtar_klasoru`` ile klasör verilebilir.
 
     ilerleme(aşama, sayı) çağrılır: aşama "aciliyor" | "taraniyor" | "maskeleniyor" | "kaydediliyor".
     """
@@ -124,8 +129,8 @@ def dosya_maskele(
     cikti_kok = os.path.splitext(cikti)[0]
     anahtar_yolu = None
     if m.mod == "etiket":
-        anahtar_yolu = anahtar or f"{cikti_kok}.anahtar.json"
-        m.anahtar_kaydet(anahtar_yolu)
+        anahtar_yolu = anahtar or yeni_anahtar_yolu(cikti, anahtar_klasoru)
+        m.anahtar_kaydet(anahtar_yolu, dosya=cikti)
     rapor_yolu = None
     notlar = list(belge.notlar)
     if rapor:
@@ -138,9 +143,20 @@ def dosya_maskele(
     return DosyaSonucu(cikti, anahtar_yolu, rapor_yolu, m, notlar)
 
 
-def dosya_geri_koy(girdi: str, anahtar: str | dict, cikti: str | None = None) -> str:
-    """Maskeli (ya da yapay zekâ tarafından işlenmiş) dosyaya gerçek değerleri geri koyar."""
+def dosya_geri_koy(girdi: str, anahtar: str | dict | None = None, cikti: str | None = None) -> str:
+    """Maskeli (ya da yapay zekâ tarafından işlenmiş) dosyaya gerçek değerleri geri koyar.
+
+    ``anahtar`` verilmezse maskeli dosyanın anahtarı anahtar klasöründe aranır
+    (yalnızca dosya adı değişmediyse bulunur; yapay zekânın ürettiği yeni bir
+    dosya için anahtarı açıkça verin).
+    """
     ekler: dict = {}
+    if anahtar is None:
+        anahtar = anahtar_bul(girdi)
+        if anahtar is None:
+            raise ValueError(
+                f"{os.path.basename(girdi)} için anahtar bulunamadı. Anahtar dosyasını seçin "
+                f"(anahtar klasörü: {anahtar_klasoru()}).")
     if isinstance(anahtar, str):
         sozluk, konumlar = Maskeleyici.anahtar_dosyasi_yukle(anahtar)
         with open(anahtar, encoding="utf-8") as f:
@@ -162,4 +178,4 @@ def dosya_geri_koy(girdi: str, anahtar: str | dict, cikti: str | None = None) ->
     return cikti
 
 
-__all__ = ["dosya_maskele", "dosya_geri_koy", "DosyaSonucu", "DESTEKLENEN", "Birim"]
+__all__ = ["dosya_maskele", "dosya_geri_koy", "DosyaSonucu", "DESTEKLENEN", "Birim", "anahtar_klasoru"]

@@ -74,13 +74,34 @@ musteriler.xlsx ──maskele──► musteriler_maskeli.xlsx ──► ChatGPT
                      │                                            │
                      ▼                                            ▼
      musteriler_maskeli.anahtar.json  ◄───geri koy───  "[KISI_1] 3 kez iade istedi…"
-        (bilgisayarınızda kalır)                                  │
+     (ayrı anahtar klasöründe kalır)                              │
                                                                   ▼
                                                  "Ahmet Yılmaz 3 kez iade istedi…"
 ```
 
 Anahtar dosyası gerçek değerleri içerir ve **yalnızca sizin bilgisayarınızda** kalır. Yapay zekâ yalnızca
 `[KISI_1]`'i görür.
+
+### Anahtar dosyası nerede?
+
+Maskeli dosyanın yanına **yazılmaz**; ikisi yan yana durursa birlikte paylaşılabilir ya da yapay zekâya
+birlikte yüklenebilir. Anahtarlar kullanıcıya özel ayrı bir klasöre gider:
+
+| Sistem | Anahtar klasörü |
+|---|---|
+| Windows | `%LOCALAPPDATA%\maskeli\anahtarlar` |
+| macOS | `~/Library/Application Support/maskeli/anahtarlar` |
+| Linux | `~/.local/share/maskeli/anahtarlar` |
+
+Başka bir klasör (ör. şifreli bir disk) için `MASKELI_ANAHTAR_KLASORU` ortam değişkenini ya da
+`--anahtar-klasoru` seçeneğini kullanın. Maskeli dosyanın adını değiştirmediyseniz geri koyarken anahtar
+kendiliğinden bulunur; yapay zekânın ürettiği yeni bir dosya için anahtarı panelde "Anahtar seç…" ile ya da
+`--anahtar` ile verin. `maskeli anahtarlar` komutu klasörü ve içindekileri gösterir.
+
+> **Maskeleme anonimleştirme değildir.** Geri alınabilir maskeleme (`[KISI_1]`) KVKK açısından
+> *takma adlandırmadır*: anahtar dosyası durdukça veri kişisel veri sayılır ve KVKK yükümlülükleri
+> (ör. yurt dışına aktarım için m.9) sürer. `maskeli` riski azaltır, yükümlülüğü kaldırmaz. Geri dönüşü
+> olmayan bir çıktı gerekiyorsa `--mod kismi` kullanın ve anahtar saklamayın.
 
 ## Kurulum
 
@@ -128,7 +149,7 @@ testler Windows'ta çalıştırılır ve `dist\Maskeli.exe` oluşur.
 ```bash
 maskeli maskele musteriler.xlsx sikayet.docx sunum.pptx
 # ✓ musteriler.xlsx → musteriler_maskeli.xlsx  (Kişi adı 6, T.C. kimlik no 3, Telefon 5, ...)
-#   anahtar: musteriler_maskeli.anahtar.json  (gerçek değerler — paylaşmayın)
+#   anahtar: …/maskeli/anahtarlar/musteriler_maskeli.anahtar.json  (gerçek değerler — paylaşmayın)
 #   rapor:   musteriler_maskeli.rapor.txt
 
 maskeli tara sozlesme.docx                 # dosyayı değiştirmeden ne bulunduğunu göster
@@ -136,8 +157,10 @@ maskeli maskele rapor.docx --mod kismi     # geri alınamaz kısmi gizleme: 05**
 maskeli maskele liste.xlsx -t TCKN,TELEFON # yalnızca seçilen türler
 
 # Yapay zekânın cevabına (ya da maskeli dosyaya) gerçek değerleri geri koy
-maskeli geri-koy cevap.docx --anahtar musteriler_maskeli.anahtar.json
+maskeli geri-koy musteriler_maskeli.xlsx   # anahtar, anahtar klasöründe bulunur
+maskeli geri-koy cevap.docx --anahtar ~/.local/share/maskeli/anahtarlar/musteriler_maskeli.anahtar.json
 pbpaste | maskeli geri-koy - --anahtar musteriler_maskeli.anahtar.json
+maskeli anahtarlar                         # anahtar klasörünü ve içindekileri göster
 
 maskeli metin "Sayın Ahmet Yılmaz, TC 10000000146"
 # Sayın [KISI_1], TC [TCKN_1]
@@ -155,8 +178,9 @@ cevap = yapay_zeka(metin)                 # örn. "[KISI_1] aranmalı."
 maskeli.geri_koy(cevap, anahtar)          # "Ahmet Yılmaz aranmalı."
 
 sonuc = maskeli.dosya_maskele("musteriler.xlsx")
-sonuc.cikti, sonuc.anahtar, sonuc.rapor   # dosya yolları
-maskeli.dosya_geri_koy("musteriler_maskeli.xlsx", sonuc.anahtar)
+sonuc.cikti, sonuc.anahtar, sonuc.rapor   # dosya yolları (anahtar, anahtar klasöründe)
+maskeli.dosya_geri_koy("musteriler_maskeli.xlsx")   # anahtarı kendisi bulur
+maskeli.anahtar_klasoru()                 # anahtarların yazıldığı klasör
 ```
 
 ## Neleri bulur?
@@ -240,13 +264,14 @@ Her maskelemede bir `*.rapor.txt` oluşur: kaç veri bulundu, hangi konumda, ve 
   bağlam yoksa kaçabilir. Paylaşmadan önce maskeli dosyaya göz atın ve raporu okuyun.
 - Sağlık, din, siyasi görüş gibi KVKK m.6 özel nitelikli verileri serbest metinden anlamak dil modeli
   gerektirir. `maskeli` bunları tespit etmez.
-- `maskeli` hukuki danışmanlık değildir. Maskelenmiş (takma adlı) veri KVKK anlamında anonim veri
-  sayılmayabilir, çünkü anahtar dosyası ile kişiye geri dönülebilir.
+- `maskeli` hukuki danışmanlık değildir. Geri alınabilir maskeleme anonimleştirme değil takma
+  adlandırmadır: anahtar dosyası ile kişiye geri dönülebildiği için veri kişisel veri olmaya devam eder.
 
 ## Yol haritası
 
 - [x] Gerçek PDF karartması (metni silerek)
-- [ ] İsim sözlüğünün genişletilmesi, kurum adı tespiti
+- [x] İsim sözlüğünün genişletilmesi (0.2.1: ~820 isim)
+- [ ] Kurum adı tespiti
 - [ ] Tarayıcıda çalışan demo (Pyodide; veri yine cihazdan çıkmaz)
 - [ ] `.odt`, `.eml`, `.json` desteği
 

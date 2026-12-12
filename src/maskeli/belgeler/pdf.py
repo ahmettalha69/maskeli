@@ -35,7 +35,7 @@ import pypdfium2 as pdfium
 import pypdfium2.raw as pr
 from pypdf import PdfReader, PdfWriter
 
-from .._metin import katla
+from .._metin import SATIR_SONU, katla
 from ..motor import uygula
 from ._ortak import Birim
 
@@ -95,7 +95,7 @@ def _sayfa_metni(tp) -> tuple[str, list]:
 
 
 def _birlesik(tp, karakterler: list[str]) -> tuple[str, list[int]]:
-    """Tespit için metin: satır sonları tek boşluk olur.
+    """Tespit için metin: satır sonları tek ``SATIR_SONU`` karakteri olur.
 
     PDF'te bir telefon numarası ya da ad soyad satır sonunda bölünebilir
     ("0533 987 65⏎43"); satırlar birleştirilmezse kaçar. Döner: metin ve her
@@ -106,7 +106,7 @@ def _birlesik(tp, karakterler: list[str]) -> tuple[str, list[int]]:
         if c in "\r\n" and pr.FPDFText_IsGenerated(tp, k) == 1:
             if not cikti or cikti[-1].isspace():
                 continue
-            c = " "
+            c = SATIR_SONU
         cikti.append(c)
         harita.append(k)
     return "".join(cikti), harita

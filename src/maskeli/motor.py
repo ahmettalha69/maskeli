@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import Counter
 from dataclasses import dataclass
 
-from ._metin import katla
+from ._metin import SATIR_SONU, katla
 from .tespit import TUR_ADLARI, TURLER, Bulgu, tespit_et
 
 YER_TUTUCU = re.compile(r"\[(" + "|".join(TURLER) + r")_(\d+)\]")
@@ -119,7 +120,7 @@ class Maskeleyici:
         self._sayac[b.tur] += 1
         yt = f"[{b.tur}_{self._sayac[b.tur]}]"
         self._esleme[anahtar] = yt
-        self.anahtar[yt] = b.deger
+        self.anahtar[yt] = b.deger.replace(SATIR_SONU, " ")
         if b.tur == "KISI":
             self._kisi_kaydet(b.deger, yt)
         return yt
@@ -162,7 +163,7 @@ class Maskeleyici:
             sonuc.append((b.bas, b.son, yeni))
         # Orijinal yazım tam addan farklıysa ("Yılmaz Bey") konum izi saklanır
         if self.mod == "etiket" and konum and sonuc:
-            iz = [(yeni, metin[bas:son]) for bas, son, yeni in sonuc]
+            iz = [(yeni, metin[bas:son].replace(SATIR_SONU, " ")) for bas, son, yeni in sonuc]
             if any(self.anahtar.get(y) != d for y, d in iz):
                 self.izler[konum] = iz
         return sonuc
@@ -196,15 +197,21 @@ class Maskeleyici:
         return geri_koy(metin, self.anahtar)
 
     # ------------------------------------------------------------ anahtar ve rapor
-    def anahtar_kaydet(self, yol: str) -> None:
+    def anahtar_kaydet(self, yol: str, dosya: str | None = None) -> None:
+        """Anahtarı yazar. ``dosya``: bu anahtarın ait olduğu maskeli dosya (geri koyarken bulmak için)."""
+        from .anahtarlar import izinleri_kis
+
         veri = {
-            "_uyari": "Bu dosya maskelenen gerçek kişisel verileri içerir. Paylaşmayın.",
+            "_uyari": "Bu dosya maskelenen gerçek kişisel verileri içerir. Paylaşmayın, "
+                      "maskeli dosyayla birlikte göndermeyin.",
+            **({"dosya": os.path.abspath(dosya)} if dosya else {}),
             "anahtar": self.anahtar,
             "konumlar": self.izler,
             **({"ekler": self.ekler} if self.ekler else {}),
         }
         with open(yol, "w", encoding="utf-8") as f:
             json.dump(veri, f, ensure_ascii=False, indent=2)
+        izinleri_kis(yol)
 
     @staticmethod
     def anahtar_yukle(yol: str) -> dict[str, str]:
@@ -247,6 +254,11 @@ class Maskeleyici:
             "", "Not: İsim ve adres tespiti sözlük ve kurallarla yapılır; %100 değildir.",
             "Paylaşmadan önce maskeli dosyaya göz atın.",
         ]
+        if self.mod == "etiket":
+            satirlar += [
+                "Geri alınabilir maskeleme anonimleştirme değil, takma adlandırmadır: anahtar",
+                "durdukça veri kişisel veri sayılır ve KVKK yükümlülükleri sürer.",
+            ]
         satirlar += ["", "Ayrıntılı liste" + (f" (ilk {ORNEK_SINIRI}):" if self.toplam > ORNEK_SINIRI else ":")]
         for k in self.kayitlar:
             satirlar.append(f"  {k.konum or '-':<22} {k.yer_tutucu:<14} {TUR_ADLARI.get(k.tur, k.tur):<16} {k.onizleme}")

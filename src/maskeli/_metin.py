@@ -4,6 +4,11 @@ from __future__ import annotations
 
 import unicodedata
 
+# Kaynakta satır sonu olan ama tespit için tek satıra birleştirilen yerlerde
+# boşluk yerine bu karakter kullanılır (ör. PDF). Boşluk gibi davranır; ad soyad
+# tespiti bunu görüp bir sonraki satırın ilk kelimesini soyadı saymaz.
+SATIR_SONU = "\u2028"
+
 _ASCII = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
 

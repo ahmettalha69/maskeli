@@ -35,6 +35,9 @@
 > Bu yalnızca bir iddia değil: [`tests/test_ag_yok.py`](tests/test_ag_yok.py) kaynak kodda hiçbir ağ
 > kütüphanesi olmadığını ve internet tamamen kapalıyken her şeyin çalıştığını her sürümde doğrular.
 
+> **Önce verini bul, sonra maskele.** Kişisel verinin bilgisayarınızda nerede durduğunu görmek için kardeş araç
+> [izci](https://github.com/ahmettalha69/izci): klasörleri, ağ paylaşımlarını ya da tüm bilgisayarı tarar ve ham veri içermeyen bir KVKK ön test raporu çıkarır.
+
 Elinizde müşteri listesi olan bir Excel, şikâyet kaydı olan bir Word dosyası ya da isimlerle dolu bir sunum var.
 Bunu ChatGPT'ye özetletmek, bir danışmanla paylaşmak ya da eğitimde kullanmak istiyorsunuz, ama içinde
 TC kimlik numaraları, telefonlar ve isimler var. KVKK açısından bu verilerin dışarı çıkmaması gerekiyor.
